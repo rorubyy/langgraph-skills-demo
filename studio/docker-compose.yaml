@@ -1,0 +1,36 @@
+services:
+    langgraph-redis:
+        image: redis:6
+        healthcheck:
+            test: redis-cli ping
+            interval: 5s
+            timeout: 1s
+            retries: 5
+
+    langgraph-api:
+        image: skill-demo:1.0
+        ports:
+            - "8124:8000"
+        depends_on:
+            langgraph-redis:
+                condition: service_healthy
+        volumes:
+            # 掛載 app.py，修改後只需重啟容器即可生效
+            - ./app.py:/deps/__api__/app.py:ro
+            - ./langgraph.json:/deps/__api__/langgraph.json:ro
+        environment:
+            # 容器內部網絡，不從 .env 讀
+            REDIS_URI: redis://langgraph-redis:6379
+            LANGGRAPH_CONFIG_PATH: /deps/__api__/langgraph.json
+            # 以下從 .env 讀取
+            POSTGRES_URI: ${POSTGRES_URI}
+            OPENAI_BASE_URL: ${OPENAI_BASE_URL}
+            OPENAI_API_KEY: ${OPENAI_API_KEY}
+            MODEL_NAME: ${MODEL_NAME}
+            LANGSMITH_API_KEY: ${LANGSMITH_API_KEY}
+            LANGSMITH_TRACING: ${LANGSMITH_TRACING}
+            LANGSMITH_PROJECT: ${LANGSMITH_PROJECT}
+            LANGSMITH_ENDPOINT: ${LANGSMITH_ENDPOINT}
+            LANGCHAIN_TRACING_V2: ${LANGCHAIN_TRACING_V2}
+            TAVILY_API_KEY: ${TAVILY_API_KEY}
+            USE_LOCAL_TEST: ${USE_LOCAL_TEST}

@@ -1,0 +1,40 @@
+{
+    "dependencies": [
+        "."
+    ],
+    "graphs": {
+        "agent": "./app.py:agent"
+    },
+    "env": ".env",
+    "store": {
+        "postgres_uri": "$POSTGRES_URI"
+    },
+    "http": {
+        "cors": {
+            "allow_origins": [
+                "https://smith.langchain.com",
+                "https://eu.smith.langchain.com",
+                "https://agentchat.vercel.app",
+                "https://langsmith.k8s-dev.k8s.wistron.com"
+            ],
+            "allow_methods": [
+                "GET",
+                "POST",
+                "PUT",
+                "DELETE",
+                "OPTIONS"
+            ],
+            "allow_headers": [
+                "*"
+            ],
+            "allow_credentials": true
+        }
+    },
+    "dockerfile_lines": [
+        "COPY wistron.crt /usr/local/share/ca-certificates/wistron.crt",
+        "RUN chmod 644 /usr/local/share/ca-certificates/wistron.crt && update-ca-certificates",
+        "ENV REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt",
+        "ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt",
+        "ENV CURL_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt"
+    ]
+}
